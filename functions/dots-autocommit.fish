@@ -85,7 +85,9 @@ function dots-autocommit --description 'Commit + push generated state churn'
         docs/pnpm-lock.yaml \
         pnpm-lock.yaml \
         rectangle/Rectangle.min.plist \
-        rectangle/Rectangle.book.plist
+        rectangle/Rectangle.book.plist \
+        finder/*.sfl* \
+        finder/com.apple.finder.plist
 
     set -l to_commit (git -C $repo status --porcelain -- $allowlist | string sub --start 4 | string trim)
 
