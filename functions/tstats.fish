@@ -3,13 +3,12 @@
 # Companion to the background monitor (com.aldo.typing-stats-monitor /
 # ~/.config/scripts/typing-stats-monitor/monitor.sh) which samples Typing
 # Stats' CPU, captures spike stack traces, and periodically runs a headless
-# opencode analysis (plan mode) whose findings light up the MOTD
-# (conf.d/typing-stats-motd.fish).
+# opencode analysis (plan mode) whose findings are surfaced here.
 #
 # Usage:
 #   tstats             resume the analysis session in the opencode TUI
 #   tstats status      show findings detail (verdict, headline, report preview)
-#   tstats dismiss     snooze the MOTD for today
+#   tstats dismiss     snooze today's findings
 #   tstats analyze     re-run the headless analysis now
 #   tstats reset       clear findings and re-arm the auto-analysis (next 24h)
 #   tstats log         tail the CPU sample log
@@ -34,7 +33,7 @@ function tstats --argument-names subcmd
 
             set -l session_id (jq -r '.session_id // ""' "$findings_file" 2>/dev/null)
             if test -n "$session_id" -a "$session_id" != "null"
-                opencode -s "$session_id" ~/repos/typing-stats
+                opencode -s "$session_id" ~/dev/typing-stats
             else
                 gum style --foreground $p_yellow "  analysis session not found (failed run?) — re-running: tstats analyze"
                 tstats analyze
