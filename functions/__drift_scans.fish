@@ -294,13 +294,13 @@ end
 
 function __drift_scan_opencode
     set -l config_dir $argv[1]
-    set -l plugin_path $config_dir/opencode/node_modules/@opencode-ai/plugin/package.json
+    set -l plugin_path $config_dir/opencode/node_modules/@opencode/plugin/package.json
 
     if test -f "$plugin_path"
         return 0
     end
 
-    printf 'ITEM\tmissing\topencode-plugin\t@opencode-ai/plugin\tdeclared in opencode/pnpm-lock.yaml but not installed (node_modules missing)\n'
+    printf 'ITEM\tmissing\topencode-plugin\t@opencode/plugin\tdeclared in opencode/pnpm-lock.yaml but not installed (node_modules missing)\n'
     return 1
 end
 
@@ -372,15 +372,15 @@ function __drift_scan_mcp
 end
 
 # -------------------------------------------------------------------------
-# Surface 7: opencode custom tools (exist, import cleanly, valid tool shape)
+# Surface 7: opencode local plugins (exist, import cleanly, valid Plugin.define shape)
 # -------------------------------------------------------------------------
 
 function __drift_scan_opencode_tools
     set -l config_dir $argv[1]
-    set -l tools_dir $config_dir/opencode/tools
+    set -l plugins_dir $config_dir/opencode/plugins
 
-    # No custom tools declared: nothing to check (the dir is the canonical list)
-    if not test -d $tools_dir
+    # No local plugins declared: nothing to check (the dir is the canonical list)
+    if not test -d $plugins_dir
         return 0
     end
 
@@ -395,7 +395,7 @@ function __drift_scan_opencode_tools
         return 2
     end
 
-    set -l out (bun $script $tools_dir 2>&1)
+    set -l out (bun $script $plugins_dir 2>&1)
     set -l rc $status
 
     if test $rc -eq 2
@@ -409,7 +409,7 @@ function __drift_scan_opencode_tools
     for line in $out
         set -l p (string split \t -- $line)
         if test "$p[1]" = FAIL
-            printf 'ITEM\tbroken\topencode-tool\t%s\t%s\n' $p[2] $p[4]
+            printf 'ITEM\tbroken\topencode-plugin-file\t%s\t%s\n' $p[2] $p[4]
             set found_drift 1
         end
     end

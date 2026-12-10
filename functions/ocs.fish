@@ -1,25 +1,20 @@
 function ocs --description 'Fuzzy-find opencode sessions globally by transcript content'
-    # Resolve the opencode database
-    set -l db (opencode db path 2>/dev/null)
-    if test -z "$db"
-        set db "$HOME/.local/share/opencode/opencode.db"
+    # Resolve the opencode database (v2: ~/.local/share/opencode/opencode.db;
+    # `opencode db path` was removed in 2.x). Falls back to the newest *.db.
+    set -l db "$HOME/.local/share/opencode/opencode.db"
+    if not test -f "$db"
+        set db (ls -t "$HOME/.local/share/opencode/"*.db 2>/dev/null | head -1)
     end
     if not test -f "$db"
-        gum style --foreground $p_red "Error: opencode database not found at $db"
+        gum style --foreground $p_red "Error: opencode database not found at $HOME/.local/share/opencode"
         return 1
     end
 
     set -l sql_dir "$HOME/.config/fish/sql"
 
-    # ── Ensure the expression index exists (additive, non-destructive) ──
-    # Without this the correlated subquery in ocs-list.sql scans all part
-    # rows and takes ~3s. With the index it uses the index and takes ~0.1s.
-    # IF NOT EXISTS makes this a no-op on subsequent runs.
-    sqlite3 "$db" \
-        "CREATE INDEX IF NOT EXISTS part_text_expr_idx ON part(session_id, json_extract(data, '\$.text')) WHERE json_extract(data, '\$.type') = 'text' AND json_extract(data, '\$.text') IS NOT NULL AND json_extract(data, '\$.text') != '';" 2>/dev/null &
-
     # ── Two-layer cache ──────────────────────────────────────────────────
     # Layer 1 (raw):   raw SQL TSV — mode-independent, invalidated by DB mtime
+    # (v2 has no per-row text index, the blob subquery scans session_message)
     # Layer 2 (render): colored TSV ready for fzf — mode-specific, invalidated
     #                   by raw file mtime. Background-refreshed if >30s old.
     #                   The r2 infix versions the render format: mtime-based

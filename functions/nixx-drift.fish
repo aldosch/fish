@@ -505,9 +505,9 @@ function nixx-drift
                             --title "  Restoring opencode plugin..." \
                             -- fish -c "opencode-restore"
                         if test $status -eq 0
-                            gum style --foreground $p_green "  ✓ Restored @opencode-ai/plugin"
+                            gum style --foreground $p_green "  ✓ Restored @opencode/plugin"
                         else
-                            gum style --foreground $p_red "  ✗ Failed to restore @opencode-ai/plugin"
+                            gum style --foreground $p_red "  ✗ Failed to restore @opencode/plugin"
                         end
                     else
                         gum style --foreground $p_muted \

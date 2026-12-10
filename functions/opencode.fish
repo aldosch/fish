@@ -8,10 +8,10 @@ function opencode --wraps=opencode --description 'opencode with theme-mode lock 
     end
 
     # Prefer the patched local build (~/.local/bin/opencode, from
-    # ~/repos/opencode branch aldo/patches-v1.18.30 via opencode-sync). Brew
+    # ~/repos/opencode branch aldo/patches-v2.2.6, kept current via oc-stage;
+    # opencode-sync rebuilds the approved HEAD on demand). Brew
     # (/opt/homebrew/bin/opencode) stays as the fallback when no local build
-    # exists. Built with bun 1.3.14 (the repo's pinned bun) — a bun 1.4.x
-    # build crashes every prompt (LayerNode chunk-split init order).
+    # exists.
     if test -x ~/.local/bin/opencode
         set -l bin ~/.local/bin/opencode
         _opencode_clear_theme_lock $kv

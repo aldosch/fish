@@ -2,19 +2,27 @@
 -- Full transcript preview for a single session (text + reasoning + tool calls).
 -- :sid is replaced by sed before sqlite3 runs.
 -- Output: "▶ user text" / "◆ assistant text" / "◆ (thinking) ..." / "◆ [tool: read]"
+-- v2 schema: user messages are { text }, assistant messages are
+-- { content: [{ type: "text"|"reasoning"|"tool", ... }] } inline in
+-- session_message.data (tool items carry `name`).
 -- Used by: ocs fish function (copy full transcript action)
 
-SELECT CASE json_extract(m.data, '$.role')
-       WHEN 'user' THEN '▶ '
-       ELSE '◆ '
-     END ||
-     CASE json_extract(p.data, '$.type')
-       WHEN 'text' THEN json_extract(p.data, '$.text')
-       WHEN 'reasoning' THEN '(thinking) ' || COALESCE(json_extract(p.data, '$.text'), '')
-       WHEN 'tool' THEN '[tool: ' || COALESCE(json_extract(p.data, '$.tool'), '?') || ']'
-     END
-FROM part p
-JOIN message m ON p.message_id = m.id
-WHERE p.session_id = ':sid'
-  AND json_extract(p.data, '$.type') IN ('text', 'reasoning', 'tool')
-ORDER BY p.time_created;
+SELECT line FROM (
+  SELECT m.seq, '▶ ' || json_extract(m.data, '$.text') AS line
+  FROM session_message m
+  WHERE m.session_id = ':sid' AND m.type = 'user'
+    AND json_extract(m.data, '$.text') IS NOT NULL
+    AND json_extract(m.data, '$.text') != ''
+  UNION ALL
+  SELECT m.seq,
+    CASE json_extract(je.value, '$.type')
+      WHEN 'text' THEN '◆ ' || json_extract(je.value, '$.text')
+      WHEN 'reasoning' THEN '◆ (thinking) ' || COALESCE(json_extract(je.value, '$.text'), '')
+      WHEN 'tool' THEN '◆ [tool: ' || COALESCE(json_extract(je.value, '$.name'), '?') || ']'
+    END AS line
+  FROM session_message m, json_each(m.data, '$.content') je
+  WHERE m.session_id = ':sid' AND m.type = 'assistant'
+    AND json_extract(je.value, '$.type') IN ('text', 'reasoning', 'tool')
+)
+WHERE line IS NOT NULL
+ORDER BY seq;

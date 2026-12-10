@@ -3,14 +3,13 @@
 # Usage:
 #   opencode-restore           - pnpm install --frozen-lockfile (reproducible)
 #   opencode-restore --update  - pnpm update then install (refreshes deps;
-#                                @opencode-ai/plugin is exact-pinned, so bump
-#                                package.json by hand to track the CLI
-#                                generation)
+#                                no movement while @opencode/plugin is
+#                                exact-pinned; oc-stage approve bumps the pin)
 #
-# opencode/tools/research.ts imports @opencode-ai/plugin, which resolves from
-# opencode/node_modules/. That dir is gitignored, so a fresh checkout, a
-# `git clean -fdx`, or a pnpm store prune leaves the plugin missing and every
-# prompt fails with "Cannot find module '@opencode-ai/plugin'". This function
+# The local plugins in opencode/plugins/ (research, sessions) import
+# @opencode/plugin, which resolves from opencode/node_modules/. That dir is
+# gitignored, so a fresh checkout, a `git clean -fdx`, or a pnpm store prune
+# leaves the package missing and the plugins fail to load. This function
 # reinstalls it from opencode/pnpm-lock.yaml (the canonical lockfile, tracked).
 #
 # Safe to run repeatedly — pnpm install is a no-op when already in sync.
@@ -60,7 +59,7 @@ function opencode-restore
 
     # --- optional update step: pnpm update, then install (no movement while exact-pinned) ---
     if test $do_update -eq 1
-        set -l u_label "Updating @opencode-ai/plugin"
+        set -l u_label "Updating @opencode/plugin"
         set -l u_log (mktemp /tmp/opencode-restore-update-XXXXXX)
         set -l u_exit {$u_log}.exit
 
