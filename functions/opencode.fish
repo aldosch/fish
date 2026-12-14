@@ -15,6 +15,10 @@ function opencode --wraps=opencode --description 'opencode with theme-mode lock 
     if test -x ~/.local/bin/opencode
         set -l bin ~/.local/bin/opencode
         _opencode_clear_theme_lock $kv
+        # Live sessions always land in opencode.db. A build that skipped the
+        # version pin compiles to a 0.0.0-<branch> channel whose branch-scoped
+        # database makes the whole session list look wiped (2026-12-10).
+        set -lx OPENCODE_DISABLE_CHANNEL_DB 1
         command $bin $argv
         set -l code $status
         _opencode_clear_theme_lock $kv
@@ -23,6 +27,7 @@ function opencode --wraps=opencode --description 'opencode with theme-mode lock 
     end
 
     _opencode_clear_theme_lock $kv
+    set -lx OPENCODE_DISABLE_CHANNEL_DB 1
     command /opt/homebrew/bin/opencode $argv
     set -l code $status
     _opencode_clear_theme_lock $kv
